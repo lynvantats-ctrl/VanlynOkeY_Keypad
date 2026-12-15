@@ -1,5 +1,7 @@
 # Place this file at: .github/workflows/build.yml
 # Compiles VanlynOkeY_Keypad/VanlynOkeY_Keypad.ino for ESP32-C3 Super Mini
+# Copyright (c) 2026 Jovanie and Eddielyn. All rights reserved.
+# Hindi pinapayagan ang pagkopya, pag-edit, o pamamahagi nang walang pahintulot.
 
 name: Build VanlynOkeY Keypad
 
@@ -65,4 +67,3 @@ jobs:
             build/*.bin
             build/*.elf
           if-no-files-found: error
-          
