@@ -1,5 +1,7 @@
 /*
  * VanlynOkeY Keypad  -  by Jovanie and Eddielyn
+ * Copyright (c) 2026 Jovanie and Eddielyn. All rights reserved.
+ * Hindi pinapayagan ang pagkopya, pag-edit, o pamamahagi nang walang pahintulot.
  * --------------------------------------------------------------
  * Board   : ESP32-C3 Super Mini
  * Core    : Arduino-ESP32 2.0.17
