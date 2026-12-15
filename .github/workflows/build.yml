@@ -1,0 +1,68 @@
+# Place this file at: .github/workflows/build.yml
+# Compiles VanlynOkeY_Keypad/VanlynOkeY_Keypad.ino for ESP32-C3 Super Mini
+
+name: Build VanlynOkeY Keypad
+
+on:
+  push:
+    paths:
+      - "VanlynOkeY_Keypad/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      SKETCH_DIR: VanlynOkeY_Keypad
+      FQBN: "esp32:esp32:esp32c3:CDCOnBoot=cdc"
+      ESP32_CORE: "2.0.17"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 core and libraries
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config set board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@${ESP32_CORE}
+          # Allow installing libraries from a Git URL (disabled by default)
+          arduino-cli config set library.enable_unsafe_install true
+          # The library is not in the Arduino Library Manager index, so install it from GitHub
+          arduino-cli lib install --git-url https://github.com/T-vK/ESP32-BLE-Keyboard.git
+
+      - name: Compile sketch
+        run: |
+          # Find the sketch folder automatically so it works wherever the .ino sits in the repo
+          SKETCH_PATH=$(find . -name "VanlynOkeY_Keypad.ino" -not -path "./.git/*" | head -n 1)
+          if [ -z "$SKETCH_PATH" ]; then
+            echo "ERROR: VanlynOkeY_Keypad.ino not found in the repo"
+            exit 1
+          fi
+          SKETCH_DIR=$(dirname "$SKETCH_PATH")
+          echo "Compiling sketch folder: $SKETCH_DIR"
+          arduino-cli compile \
+            --fqbn "$FQBN" \
+            --warnings default \
+            --output-dir build \
+            "$SKETCH_DIR"
+
+      - name: List build output
+        run: ls -lh build
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanlynokey-keypad-firmware
+          path: |
+            build/*.bin
+            build/*.elf
+          if-no-files-found: error
+          
